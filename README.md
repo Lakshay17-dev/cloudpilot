@@ -2,14 +2,12 @@
 
 Kubernetes Deployment, CI/CD and Automated Canary Rollback Platform.
 
-CloudPilot is a cloud-native software delivery platform demonstrating
-automated testing, Docker containerization, Kubernetes deployment,
-GitOps, progressive delivery, monitoring and automated rollback.
+CloudPilot is a cloud-native software delivery platform demonstrating automated testing, containerization, Kubernetes deployment, GitOps, progressive delivery, monitoring and metric-based automated rollback.
 
 ## Technology Stack
 
 - Java 21
-- Spring Boot
+- Spring Boot 3.5.7
 - Maven
 - Docker
 - Kubernetes (kind)
@@ -22,26 +20,62 @@ GitOps, progressive delivery, monitoring and automated rollback.
 - Grafana
 - Trivy
 
-## Core Capabilities
+## Implemented Features
 
-- Automated application testing
-- Docker image building and publishing
+- REST API with application version identification
+- Configurable failure simulation
+- Configurable request latency
+- Health, liveness and readiness endpoints
+- Prometheus metrics endpoint
+- Custom application version metric
+- Six automated application tests
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/hello` | Returns greeting and application version |
+| GET | `/api/version` | Returns running application version |
+| GET | `/actuator/health` | Application health |
+| GET | `/actuator/health/liveness` | Liveness probe |
+| GET | `/actuator/health/readiness` | Readiness probe |
+| GET | `/actuator/prometheus` | Prometheus metrics |
+
+## Configuration
+
+| Environment Variable | Default | Description |
+|---|---|---|
+| `APP_VERSION` | `v1` | Application version |
+| `ERROR_RATE` | `0` | Percentage of simulated HTTP 500 responses |
+| `DELAY_MS` | `0` | Artificial request delay in milliseconds |
+
+## Run Locally
+
+```bash
+cd app
+mvn clean test
+mvn spring-boot:run
+```
+
+## Verification
+
+- Six automated tests passing.
+- Healthy application returns HTTP 200.
+- Health, liveness and readiness endpoints return UP.
+- Prometheus exposes application and HTTP request metrics.
+- Failure simulation produces HTTP 500 responses when configured.
+
+## Planned Features
+
+- Docker containerization
+- GitHub Actions CI/CD
+- GHCR image publishing
 - Kubernetes deployment and self-healing
-- GitOps-based continuous delivery
-- Canary deployments
-- Application performance monitoring
-- Metric-based automated rollback
-- Container security scanning
-
-## Project Status
-
-Application foundation is under development.
-
-## Architecture
-
-Developer → GitHub → GitHub Actions → GHCR
-→ Argo CD → Kubernetes → Argo Rollouts
-→ Prometheus → Automated promotion or rollback.
+- Helm and Argo CD GitOps
+- Prometheus and Grafana monitoring
+- Canary deployments with Argo Rollouts
+- Metrics-based automated rollback
+- Trivy container security scanning
 
 ## License
 
