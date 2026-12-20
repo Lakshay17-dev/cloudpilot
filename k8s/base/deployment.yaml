@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloudpilot
+  namespace: cloudpilot
+  labels:
+    app: cloudpilot
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cloudpilot
+  template:
+    metadata:
+      labels:
+        app: cloudpilot
+    spec:
+      containers:
+        - name: cloudpilot
+          image: ghcr.io/lakshay17-dev/cloudpilot:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: APP_VERSION
+              value: "v1"
+            - name: ERROR_RATE
+              value: "0"
+            - name: DELAY_MS
+              value: "0"
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 5
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
