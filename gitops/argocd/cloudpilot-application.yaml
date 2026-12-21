@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cloudpilot
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Lakshay17-dev/cloudpilot.git
+    targetRevision: main
+    path: helm/cloudpilot
+    helm:
+      releaseName: cloudpilot
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cloudpilot
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
