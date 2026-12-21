@@ -29,6 +29,9 @@ CloudPilot is a cloud-native software delivery platform demonstrating automated 
 - Prometheus metrics endpoint
 - Custom application version metric
 - Six automated application tests
+- Kubernetes deployment using Helm
+- GitOps deployment using Argo CD
+- Automated synchronization, pruning and verified self-healing
 
 ## API Endpoints
 
@@ -67,11 +70,6 @@ mvn spring-boot:run
 
 ## Planned Features
 
-- Docker containerization
-- GitHub Actions CI/CD
-- GHCR image publishing
-- Kubernetes deployment and self-healing
-- Helm and Argo CD GitOps
 - Prometheus and Grafana monitoring
 - Canary deployments with Argo Rollouts
 - Metrics-based automated rollback
