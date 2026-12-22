@@ -32,6 +32,10 @@ CloudPilot is a cloud-native software delivery platform demonstrating automated 
 - Kubernetes deployment using Helm
 - GitOps deployment using Argo CD
 - Automated synchronization, pruning and verified self-healing
+- Prometheus monitoring with Kubernetes pod discovery
+- Grafana dashboard with automatic ConfigMap provisioning
+- Request rate, HTTP 5xx error rate and P95 latency panels
+- Application version and Prometheus target health monitoring
 
 ## API Endpoints
 
@@ -68,9 +72,18 @@ mvn spring-boot:run
 - Prometheus exposes application and HTTP request metrics.
 - Failure simulation produces HTTP 500 responses when configured.
 
+## Observability
+
+Prometheus scrapes CloudPilot application metrics from individual
+Kubernetes pods. Grafana visualizes request rate, HTTP 5xx errors,
+P95 response latency, application version and target health.
+
+The dashboard is automatically provisioned using Kubernetes ConfigMaps.
+
+See [Observability Documentation](docs/observability.md).
+
 ## Planned Features
 
-- Prometheus and Grafana monitoring
 - Canary deployments with Argo Rollouts
 - Metrics-based automated rollback
 - Trivy container security scanning
