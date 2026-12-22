@@ -30,6 +30,16 @@ spec:
                 secretKeyRef:
                   name: grafana-admin
                   key: admin-password
+          volumeMounts:
+            - name: datasource-provisioning
+              mountPath: /etc/grafana/provisioning/datasources
+              readOnly: true
+            - name: dashboard-provisioning
+              mountPath: /etc/grafana/provisioning/dashboards
+              readOnly: true
+            - name: dashboard-files
+              mountPath: /var/lib/grafana/dashboards
+              readOnly: true
           resources:
             requests:
               cpu: 100m
@@ -37,6 +47,16 @@ spec:
             limits:
               cpu: 500m
               memory: 512Mi
+      volumes:
+        - name: datasource-provisioning
+          configMap:
+            name: grafana-datasource
+        - name: dashboard-provisioning
+          configMap:
+            name: grafana-dashboard-provisioning
+        - name: dashboard-files
+          configMap:
+            name: grafana-dashboard
 ---
 apiVersion: v1
 kind: Service
