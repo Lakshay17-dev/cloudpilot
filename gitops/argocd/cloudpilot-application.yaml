@@ -14,9 +14,23 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: cloudpilot
+  ignoreDifferences:
+    - group: ""
+      kind: Service
+      name: cloudpilot-stable
+      namespace: cloudpilot
+      jsonPointers:
+        - /spec/selector/rollouts-pod-template-hash
+    - group: ""
+      kind: Service
+      name: cloudpilot-canary
+      namespace: cloudpilot
+      jsonPointers:
+        - /spec/selector/rollouts-pod-template-hash
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
+      - RespectIgnoreDifferences=true

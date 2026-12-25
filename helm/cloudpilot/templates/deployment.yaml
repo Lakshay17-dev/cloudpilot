@@ -1,18 +1,29 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
 metadata:
   name: {{ .Release.Name }}
   labels:
-    app: {{ .Release.Name }}
+    app: {{ .Release.Name }}-rollout
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
-      app: {{ .Release.Name }}
+      app: {{ .Release.Name }}-rollout
+      workload: rollout
+  strategy:
+    canary:
+      stableService: {{ .Release.Name }}-stable
+      canaryService: {{ .Release.Name }}-canary
+      trafficRouting:
+        traefik:
+          weightedTraefikServiceName: {{ .Release.Name }}-weighted
+      steps:
+        {{- toYaml .Values.canary.steps | nindent 8 }}
   template:
     metadata:
       labels:
-        app: {{ .Release.Name }}
+        app: {{ .Release.Name }}-rollout
+        workload: rollout
     spec:
       containers:
         - name: cloudpilot

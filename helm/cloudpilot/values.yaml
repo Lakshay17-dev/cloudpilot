@@ -15,6 +15,15 @@ application:
   errorRate: "0"
   delayMs: "0"
 
+canary:
+  steps:
+    - setWeight: 20
+    - pause:
+        duration: 30s
+    - setWeight: 50
+    - pause:
+        duration: 30s
+
 resources:
   requests:
     cpu: 100m
