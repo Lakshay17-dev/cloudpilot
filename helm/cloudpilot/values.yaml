@@ -20,9 +20,15 @@ canary:
     - setWeight: 20
     - pause:
         duration: 30s
+    - analysis:
+        templates:
+          - templateName: cloudpilot-error-rate
     - setWeight: 50
     - pause:
         duration: 30s
+    - analysis:
+        templates:
+          - templateName: cloudpilot-error-rate
 
 resources:
   requests:
