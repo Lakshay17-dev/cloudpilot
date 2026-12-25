@@ -11,8 +11,8 @@ service:
   targetPort: 8080
 
 application:
-  version: v2
-  errorRate: "0"
+  version: v3
+  errorRate: "100"
   delayMs: "0"
 
 canary:
