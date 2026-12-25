@@ -1,0 +1,51 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: {{ .Release.Name }}-error-rate
+spec:
+  args:
+    - name: pod-hash
+  metrics:
+    - name: http-5xx-error-ratio
+      interval: 30s
+      count: 3
+      failureLimit: 1
+      successCondition: result[0] <= 0.05
+      provider:
+        prometheus:
+          address: http://prometheus.observability.svc.cluster.local:9090
+          query: |
+            (
+              sum(increase(http_server_requests_seconds_count{
+                application="cloudpilot",
+                uri="/api/hello",
+                status=~"5..",
+                pod_template_hash="{{"{{"}}args.pod-hash{{"}}"}}"
+              }[2m])) or vector(0)
+            )
+            /
+            clamp_min(
+              (
+                sum(increase(http_server_requests_seconds_count{
+                  application="cloudpilot",
+                  uri="/api/hello",
+                  pod_template_hash="{{"{{"}}args.pod-hash{{"}}"}}"
+                }[2m])) or vector(0)
+              ),
+              1
+            )
+
+    - name: minimum-request-volume
+      interval: 30s
+      count: 3
+      failureLimit: 1
+      successCondition: result[0] >= 10
+      provider:
+        prometheus:
+          address: http://prometheus.observability.svc.cluster.local:9090
+          query: |
+            sum(increase(http_server_requests_seconds_count{
+              application="cloudpilot",
+              uri="/api/hello",
+              pod_template_hash="{{"{{"}}args.pod-hash{{"}}"}}"
+            }[2m])) or vector(0)

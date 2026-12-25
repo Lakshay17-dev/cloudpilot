@@ -20,9 +20,23 @@ canary:
     - setWeight: 20
     - pause:
         duration: 30s
+    - analysis:
+        templates:
+          - templateName: cloudpilot-error-rate
+        args:
+          - name: pod-hash
+            valueFrom:
+              podTemplateHashValue: Latest
     - setWeight: 50
     - pause:
         duration: 30s
+    - analysis:
+        templates:
+          - templateName: cloudpilot-error-rate
+        args:
+          - name: pod-hash
+            valueFrom:
+              podTemplateHashValue: Latest
 
 resources:
   requests:
