@@ -27,6 +27,13 @@ spec:
       namespace: cloudpilot
       jsonPointers:
         - /spec/selector/rollouts-pod-template-hash
+    - group: traefik.io
+      kind: TraefikService
+      name: cloudpilot-weighted
+      namespace: cloudpilot
+      jsonPointers:
+        - /spec/weighted/services/0/weight
+        - /spec/weighted/services/1/weight
   syncPolicy:
     automated:
       prune: true
