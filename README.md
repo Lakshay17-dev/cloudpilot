@@ -1,93 +1,126 @@
 # CloudPilot
 
-Kubernetes Deployment, CI/CD and Automated Canary Rollback Platform.
+**Kubernetes Deployment, CI/CD and Automated Canary Rollback Platform**
 
-CloudPilot is a cloud-native software delivery platform demonstrating automated testing, containerization, Kubernetes deployment, GitOps, progressive delivery, monitoring and metric-based automated rollback.
+CloudPilot demonstrates the journey from a Git push to a monitored Kubernetes release. It combines automated testing, Docker image publishing, GitOps deployment, progressive delivery and Prometheus-based release analysis.
+
+## Project Highlights
+
+- Spring Boot application with configurable failure and latency simulation.
+- GitHub Actions CI/CD with Docker image publishing to GHCR.
+- Kubernetes deployment using kind and Helm.
+- GitOps management through Argo CD.
+- Canary deployments using Argo Rollouts and Traefik traffic routing.
+- Prometheus metrics and Grafana dashboards.
+- Metric-based canary analysis and automatic abort of unhealthy releases.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Developer] --> B[GitHub Repository]
+    B --> C[GitHub Actions]
+    C --> D[Build and Tests]
+    D --> E[GHCR Docker Image]
+    B --> F[Argo CD]
+    F --> G[Helm Chart]
+    G --> H[Argo Rollouts]
+    E --> H
+    H --> I[Traefik Traffic Routing]
+    I --> J[Stable Pods]
+    I --> K[Canary Pods]
+    J --> L[Prometheus]
+    K --> L
+    L --> M[Canary Analysis]
+    L --> N[Grafana Dashboard]
+    M --> H
+```
+## Release Workflow
+
+1. A change is pushed to a feature branch or submitted through a pull request.
+2. GitHub Actions runs the Maven test and build workflow.
+3. After changes are merged into main, the workflow builds and publishes the Docker image to GitHub Container Registry (GHCR).
+4. Argo CD monitors the configured Git repository and deploys the Helm chart through manual synchronization.
+5. Argo Rollouts manages the canary release and gradually shifts traffic through Traefik.
+
+## Canary Analysis and Rollback
+
+CloudPilot evaluates canary health using Prometheus metrics:
+
+- HTTP 5xx error ratio must remain at or below 5%.
+- The canary must receive at least 10 requests for meaningful analysis.
+- Analysis runs at configured intervals during the rollout.
+
+If the canary fails its analysis, Argo Rollouts aborts the rollout and keeps the stable version serving traffic. This behavior was verified by testing a deliberately failing release.
+
+## Monitoring
+
+Prometheus collects application metrics, while Grafana presents a dashboard containing:
+
+- Request rate
+- HTTP 5xx error rate
+- P95 response latency
+- Application version
+- Prometheus target health
+## Documentation
+
+- [Installation Guide](docs/installation.md)
+
+- [GitOps and Argo CD](docs/gitops-argocd.md)
+- [Observability with Prometheus and Grafana](docs/observability.md)
+- [Troubleshooting Guide](docs/troubleshooting.md)
 
 ## Technology Stack
 
+- **Language:** Java 21
+- **Framework:** Spring Boot 3.5.7
+- **Build:** Maven
+- **Containerization:** Docker
+- **Container Registry:** GitHub Container Registry (GHCR)
+- **Orchestration:** Kubernetes with kind
+- **Packaging:** Helm
+- **GitOps:** Argo CD
+- **Progressive Delivery:** Argo Rollouts
+- **Traffic Management:** Traefik
+- **Metrics:** Prometheus
+- **Dashboards:** Grafana
+- **CI/CD:** GitHub Actions
+## Prerequisites
+
+Install the following tools before setting up CloudPilot:
+
+- Git
 - Java 21
-- Spring Boot 3.5.7
-- Maven
-- Docker
-- Kubernetes (kind)
-- GitHub Actions
-- GitHub Container Registry
+- Maven 3.9+
+- Docker Desktop with Kubernetes-compatible container support
+- kubectl
+- kind
 - Helm
-- Argo CD
-- Argo Rollouts
-- Prometheus
-- Grafana
-- Trivy
+- GitHub CLI (gh)
 
-## Implemented Features
+You also need a GitHub account and permission to access the CloudPilot repository and its GHCR image.
 
-- REST API with application version identification
-- Configurable failure simulation
-- Configurable request latency
-- Health, liveness and readiness endpoints
-- Prometheus metrics endpoint
-- Custom application version metric
-- Six automated application tests
-- Kubernetes deployment using Helm
-- GitOps deployment using Argo CD
-- Automated synchronization, pruning and verified self-healing
-- Prometheus monitoring with Kubernetes pod discovery
-- Grafana dashboard with automatic ConfigMap provisioning
-- Request rate, HTTP 5xx error rate and P95 latency panels
-- Application version and Prometheus target health monitoring
+## Getting Started
 
-## API Endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/hello` | Returns greeting and application version |
-| GET | `/api/version` | Returns running application version |
-| GET | `/actuator/health` | Application health |
-| GET | `/actuator/health/liveness` | Liveness probe |
-| GET | `/actuator/health/readiness` | Readiness probe |
-| GET | `/actuator/prometheus` | Prometheus metrics |
-
-## Configuration
-
-| Environment Variable | Default | Description |
-|---|---|---|
-| `APP_VERSION` | `v1` | Application version |
-| `ERROR_RATE` | `0` | Percentage of simulated HTTP 500 responses |
-| `DELAY_MS` | `0` | Artificial request delay in milliseconds |
-
-## Run Locally
+### Clone the Repository
 
 ```bash
-cd app
-mvn clean test
-mvn spring-boot:run
+git clone https://github.com/Lakshay17-dev/cloudpilot.git
+cd cloudpilot
 ```
 
-## Verification
+### Build and Test the Application
 
-- Six automated tests passing.
-- Healthy application returns HTTP 200.
-- Health, liveness and readiness endpoints return UP.
-- Prometheus exposes application and HTTP request metrics.
-- Failure simulation produces HTTP 500 responses when configured.
+Run Maven verification from the repository root:
 
-## Observability
+```bash
+mvn -B -f app/pom.xml clean verify
+```
 
-Prometheus scrapes CloudPilot application metrics from individual
-Kubernetes pods. Grafana visualizes request rate, HTTP 5xx errors,
-P95 response latency, application version and target health.
+The build runs the application tests and packages the Spring Boot application.
 
-The dashboard is automatically provisioned using Kubernetes ConfigMaps.
+### Deployment Overview
 
-See [Observability Documentation](docs/observability.md).
+CloudPilot uses a local kind Kubernetes cluster for its deployment environment. The application is packaged with Helm and managed through Argo CD. Argo Rollouts coordinates canary releases, while Traefik handles weighted traffic routing.
 
-## Planned Features
-
-- Canary deployments with Argo Rollouts
-- Metrics-based automated rollback
-- Trivy container security scanning
-
-## License
-
-To be decided.
+The Helm chart creates the Rollout, stable and canary Services, TraefikService, IngressRoute, and Prometheus-based AnalysisTemplate.

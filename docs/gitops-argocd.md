@@ -18,9 +18,9 @@ GitHub main branch -> Argo CD -> Helm Chart -> Kubernetes -> CloudPilot
 
 ## GitOps Features
 
-- Automated synchronization
-- Automated pruning of removed resources
-- Self-healing using the desired state stored in Git
+- Manual synchronization initiated through the Argo CD interface
+- Git-based desired-state management
+- Ignore rules for fields managed by Argo Rollouts
 
 ## Verification Results
 
@@ -31,11 +31,11 @@ GitHub main branch -> Argo CD -> Helm Chart -> Kubernetes -> CloudPilot
 - Application health: Healthy
 - CloudPilot replicas: 2/2 Running
 
-## Self-Healing Test
+## Historical Self-Healing Test
 
 Manually scaled the CloudPilot Deployment from two replicas to one.
 
-Argo CD detected the difference and restored the Deployment to two replicas.
+During the earlier automated-sync configuration, Argo CD detected the difference and restored the Deployment to two replicas.
 
 Observed result:
 
@@ -46,4 +46,4 @@ Observed result:
 
 ## Result
 
-CloudPilot is successfully managed through Argo CD. Automated synchronization and self-healing have been verified in the local Kubernetes cluster.
+CloudPilot is managed through Argo CD using manual synchronization. The historical self-healing test demonstrated Argo CD reconciliation when automated synchronization was previously enabled.

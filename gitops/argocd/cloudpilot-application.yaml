@@ -35,9 +35,6 @@ spec:
         - /spec/weighted/services/0/weight
         - /spec/weighted/services/1/weight
   syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
     syncOptions:
       - CreateNamespace=true
       - RespectIgnoreDifferences=true

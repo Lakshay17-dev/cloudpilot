@@ -3,4 +3,4 @@ name: cloudpilot
 description: Kubernetes deployment chart for CloudPilot
 type: application
 version: 0.1.0
-appVersion: "v1"
+appVersion: "v2"
