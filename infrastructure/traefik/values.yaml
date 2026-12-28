@@ -1,0 +1,33 @@
+deployment:
+  enabled: true
+  kind: Deployment
+  replicas: 1
+ports:
+  traefik:
+    enabled: true
+    expose:
+      default: false
+  web:
+    enabled: true
+    expose:
+      default: true
+  websecure:
+    enabled: false
+providers:
+  kubernetesCRD:
+    enabled: true
+    namespaces:
+      - cloudpilot
+  kubernetesIngress:
+    enabled: false
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+service:
+  enabled: true
+  spec:
+    type: ClusterIP
