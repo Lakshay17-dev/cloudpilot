@@ -124,3 +124,21 @@ The build runs the application tests and packages the Spring Boot application.
 CloudPilot uses a local kind Kubernetes cluster for its deployment environment. The application is packaged with Helm and managed through Argo CD. Argo Rollouts coordinates canary releases, while Traefik handles weighted traffic routing.
 
 The Helm chart creates the Rollout, stable and canary Services, TraefikService, IngressRoute, and Prometheus-based AnalysisTemplate.
+
+## Screenshots
+
+### Application — Healthy v2
+
+![CloudPilot application](docs/images/application-healthy-v2.png)
+
+### Argo CD — GitOps Deployment
+
+![Argo CD application](docs/images/argocd-healthy.png)
+
+### Argo Rollouts — Successful Canary
+
+![Argo Rollouts](docs/images/argo-rollouts-healthy.png)
+
+### Grafana — Monitoring Dashboard
+
+![CloudPilot Grafana dashboard](docs/images/grafana-cloudpilot-dashboard.png)
